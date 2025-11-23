@@ -55,6 +55,8 @@ export interface PureConfig {
 
   template?: string;
 
+  cname?: boolean;
+
   posts: Array<PostData>;
 }
 
