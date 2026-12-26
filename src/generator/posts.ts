@@ -6,11 +6,12 @@ import {
   RenderedPost,
 } from "../types.js";
 
+// Adds sections, date and anchor to each post.
 export function renderPosts(posts: PostData[]): RenderedPost[] {
   const usedAnchors = new Set<string>();
 
   return posts.map((post) => {
-    const date = postDate(post.timestamp);
+    const date = parsePostDate(post.timestamp);
     return {
       ...post,
       sections: groupBySection(post.images),
@@ -24,11 +25,14 @@ export function renderPosts(posts: PostData[]): RenderedPost[] {
           })
         : "",
       year: date.slice(0, 4),
-      anchor: post.title ? uniqueAnchor(post.title, usedAnchors) : undefined,
+      anchor: post.title
+        ? generateUniqueAnchor(post.title, usedAnchors)
+        : undefined,
     };
   });
 }
 
+// Lists titled posts by year for the posts index.
 export function buildArchive(posts: RenderedPost[]): ArchiveYear[] {
   const archive: ArchiveYear[] = [];
   for (const post of posts) {
@@ -43,6 +47,7 @@ export function buildArchive(posts: RenderedPost[]): ArchiveYear[] {
   return archive;
 }
 
+// Groups a post's images into sections by folder.
 export function groupBySection(images: ImageData[]): PostSection[] {
   const dirs = images.map((image) => folderSegments(image.path));
   const common = commonPrefix(dirs);
@@ -67,12 +72,14 @@ export function groupBySection(images: ImageData[]): PostSection[] {
     }));
 }
 
+// Returns the folder names in an image path.
 function folderSegments(imagePath: string): string[] {
   const segments = imagePath.replace(/\\/g, "/").split("/");
   segments.pop();
   return segments.filter((s) => s !== "" && s !== ".");
 }
 
+// Returns the leading folders shared by all paths.
 function commonPrefix(lists: string[][]): string[] {
   if (lists.length === 0) return [];
   const prefix = [...lists[0]];
@@ -84,8 +91,8 @@ function commonPrefix(lists: string[][]): string[] {
   return prefix;
 }
 
-// js-yaml parses unquoted timestamps into Dates; quoted ones stay strings.
-function postDate(timestamp: unknown): string {
+// Returns the timestamp's date as YYYY-MM-DD, or "".
+function parsePostDate(timestamp: unknown): string {
   if (typeof timestamp === "string") {
     const match = /^(\d{4}-\d{2}-\d{2})/.exec(timestamp.trim());
     if (match) return match[1];
@@ -96,7 +103,8 @@ function postDate(timestamp: unknown): string {
   return parsed.toISOString().slice(0, 10);
 }
 
-function uniqueAnchor(title: string, used: Set<string>): string {
+// Makes a link id from a title, unique on the page.
+function generateUniqueAnchor(title: string, used: Set<string>): string {
   const base =
     title
       .normalize("NFKD")
