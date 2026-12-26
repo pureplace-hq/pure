@@ -4,7 +4,7 @@ import "photoswipe/style.css";
 import PhotoSwipeDynamicCaption from "photoswipe-dynamic-caption-plugin";
 import "photoswipe-dynamic-caption-plugin/photoswipe-dynamic-caption-plugin.css";
 
-document.querySelectorAll(".image-grid").forEach((gallery, index) => {
+document.querySelectorAll("[data-gallery]").forEach((gallery) => {
   const galleryId = gallery.getAttribute("data-gallery");
   const lightbox = new PhotoSwipeLightbox({
     gallery: `[data-gallery="${galleryId}"]`,
@@ -18,7 +18,9 @@ document.querySelectorAll(".image-grid").forEach((gallery, index) => {
 
   new PhotoSwipeDynamicCaption(lightbox, {
     type: "auto",
-    captionContent: `.pswp-caption-content-${index}`,
+    captionContent: (slide: { data: { element?: HTMLElement } }) =>
+      slide.data.element?.querySelector('[class*="pswp-caption-content"]')
+        ?.innerHTML ?? "",
   });
 
   lightbox.init();

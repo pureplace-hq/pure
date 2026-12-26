@@ -5,8 +5,24 @@ import esbuild from "esbuild";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 import { PostData, PureConfig, TemplateData } from "../types.js";
+import { buildArchive, renderPosts } from "./posts.js";
 
 const TEMPLATE_DIR = dirname(fileURLToPath(import.meta.url));
+
+export const TEMPLATES: Record<string, string> = {
+  default: "index.ejs",
+  journal: "journal.ejs",
+};
+
+export function resolveTemplate(name: string | undefined): string {
+  const key = name ?? "default";
+  if (!Object.hasOwn(TEMPLATES, key)) {
+    throw new Error(
+      `Unknown template "${key}". Available templates: ${Object.keys(TEMPLATES).join(", ")}`,
+    );
+  }
+  return TEMPLATES[key];
+}
 
 export async function generateJS(outputDir: string): Promise<void> {
   try {
@@ -31,10 +47,16 @@ export function generateHTML(
   config: PureConfig,
   outputDir: string,
 ): void {
-  const templatePath = path.join(TEMPLATE_DIR, "../../templates/index.ejs");
+  const templatePath = path.join(
+    TEMPLATE_DIR,
+    "../../templates",
+    resolveTemplate(config.template),
+  );
 
+  const renderedPosts = renderPosts(posts);
   const templateData: TemplateData = {
-    posts,
+    posts: renderedPosts,
+    archive: buildArchive(renderedPosts),
     data: {
       name: config.name,
       avatar: config.avatar,

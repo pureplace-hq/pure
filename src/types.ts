@@ -13,8 +13,27 @@ export interface PostData {
   images: ImageData[];
 }
 
+export interface PostSection {
+  heading?: string;
+  images: ImageData[];
+}
+
+export interface RenderedPost extends PostData {
+  sections: PostSection[];
+  date: string;
+  displayDate: string;
+  year: string;
+  anchor?: string;
+}
+
+export interface ArchiveYear {
+  year: string;
+  posts: Array<{ title: string; anchor: string }>;
+}
+
 export interface TemplateData {
-  posts: PostData[];
+  posts: RenderedPost[];
+  archive: ArchiveYear[];
   data: { name?: string; avatar?: string; hasRss?: boolean };
 }
 
@@ -33,6 +52,8 @@ export interface PureConfig {
   images?: {
     stripMetadata?: boolean;
   };
+
+  template?: string;
 
   posts: Array<PostData>;
 }

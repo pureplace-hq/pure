@@ -3,6 +3,7 @@ import path from "path";
 import yaml from "js-yaml";
 import { imageSize } from "image-size";
 import { PostData, PureConfig, ImageData } from "./types.js";
+import { resolveTemplate } from "./generator/html.js";
 
 // Load configuration and posts from pure.yml file
 export function loadPureConfig(
@@ -43,6 +44,8 @@ posts:
     if (!config.posts || !Array.isArray(config.posts)) {
       throw new Error('Invalid pure.yml: "posts" field must be an array');
     }
+
+    resolveTemplate(config.template);
 
     console.log(`✓ Loaded configuration from ${configFile}`);
     console.log(
