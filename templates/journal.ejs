@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= data.name || 'Pure' %></title>
+  <link rel="stylesheet" href="gallery.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: #fafafa;
+      background: #000;
+    }
+
+    a {
+      color: #fafafa;
+    }
+
+    header {
+      padding: 30px 20px;
+      border-bottom: 1px solid #262626;
+    }
+
+    .profile-header {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px 56px;
+    }
+
+    .profile-pic {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #262626;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-username {
+      font-size: 28px;
+      font-weight: 300;
+    }
+
+    .profile-stats strong {
+      font-weight: 600;
+    }
+
+    .profile-links {
+      margin-left: auto;
+      align-self: flex-start;
+    }
+
+    .profile-links a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #262626;
+      border-radius: 4px;
+      font-size: 14px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .profile-links a:hover {
+      background: #262626;
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 48px 64px;
+    }
+
+    /* Post index: sidebar on wide screens, collapsible menu on narrow ones */
+    .index-desktop {
+      flex: 0 0 200px;
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding-top: 6px;
+    }
+
+    .index-mobile {
+      display: none;
+      border: 1px solid #262626;
+      border-radius: 8px;
+    }
+
+    .index-mobile > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0 16px;
+      font-size: 15px;
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .index-mobile > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .index-mobile[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .index-mobile nav {
+      padding: 4px 16px 16px;
+      border-top: 1px solid #262626;
+    }
+
+    .index-years {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .index-year {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #8a8a8a;
+    }
+
+    .index-years ul {
+      list-style: none;
+    }
+
+    .index-years a {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      font-size: 15px;
+      color: #a8a8a8;
+      text-decoration: none;
+    }
+
+    .index-years a:hover {
+      color: #fafafa;
+    }
+
+    main {
+      flex: 999 1 560px;
+      min-width: 0;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 96px;
+    }
+
+    article {
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 24px;
+    }
+
+    article h1 {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .post-date {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #a8a8a8;
+    }
+
+    .post-photos {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    article > .post-photos:first-child {
+      margin-top: 0;
+    }
+
+    .post-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .post-section h2 {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    figure {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    figure a {
+      display: block;
+      cursor: zoom-in;
+    }
+
+    figure img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 80vh;
+      margin: 0 auto;
+      background: #1a1a1a;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: #a8a8a8;
+    }
+
+    /* Read by the lightbox, not shown on the page */
+    .pswp-caption-content {
+      display: none;
+    }
+
+    .back-to-top {
+      align-self: flex-start;
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      font-size: 14px;
+      color: #a8a8a8;
+      text-decoration: none;
+    }
+
+    .back-to-top:hover {
+      color: #fafafa;
+    }
+
+    footer {
+      margin-top: 96px;
+      padding: 20px;
+      border-top: 1px solid #262626;
+      text-align: center;
+      color: #8a8a8a;
+      font-size: 14px;
+    }
+
+    @media (max-width: 899px) {
+      .index-desktop {
+        display: none;
+      }
+
+      .index-mobile {
+        display: block;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 16px;
+      }
+
+      .profile-pic {
+        width: 77px;
+        height: 77px;
+      }
+
+      .profile-username {
+        font-size: 24px;
+      }
+
+      .layout {
+        padding-top: 24px;
+      }
+
+      main {
+        gap: 72px;
+      }
+
+      article h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="profile-header">
+      <% if (data.avatar) { %>
+      <img class="profile-pic" src="<%= data.avatar %>" alt="Profile picture" />
+      <% } else { %>
+      <div class="profile-pic"></div>
+      <% } %>
+      <div class="profile-info">
+        <div class="profile-username"><%= data.name || 'username' %></div>
+        <div class="profile-stats">
+          <span><strong><%= posts.length %></strong> posts</span>
+        </div>
+      </div>
+      <% if (data.hasRss) { %>
+      <div class="profile-links">
+        <a href="feed.xml">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <circle cx="5" cy="19" r="1"></circle>
+          </svg>
+          Subscribe
+        </a>
+      </div>
+      <% } %>
+    </div>
+  </header>
+
+  <%_ function renderPostIndex() { _%>
+        <ul class="index-years">
+          <% archive.forEach(function(group) { %>
+          <li>
+            <div class="index-year"><%= group.year || 'Undated' %></div>
+            <ul>
+              <% group.posts.forEach(function(entry) { %>
+              <li><a href="#<%= entry.anchor %>"><%= entry.title %></a></li>
+              <% }); %>
+            </ul>
+          </li>
+          <% }); %>
+        </ul>
+  <%_ } _%>
+
+  <div class="layout">
+    <% if (archive.length > 0) { %>
+    <nav class="index-desktop" aria-label="Posts">
+      <% renderPostIndex(); %>
+    </nav>
+    <% } %>
+
+    <main>
+      <% if (archive.length > 0) { %>
+      <details class="index-mobile">
+        <summary>
+          Posts
+          <svg class="chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <nav aria-label="Posts">
+          <% renderPostIndex(); %>
+        </nav>
+      </details>
+      <% } %>
+
+      <% if (posts.length > 0) { %>
+        <% posts.forEach(function(post, postIndex) { %>
+      <article<% if (post.anchor) { %> id="<%= post.anchor %>"<% } %>>
+        <% if (post.title) { %><h1><%= post.title %></h1><% } %>
+        <% if (post.displayDate) { %><p class="post-date"><time datetime="<%= post.date %>"><%= post.displayDate %></time></p><% } %>
+
+        <div class="post-photos" data-gallery="gallery-<%= postIndex %>">
+          <% post.sections.forEach(function(section) { %>
+          <section class="post-section">
+            <% if (section.heading) { %><h2><%= section.heading %></h2><% } %>
+            <% section.images.forEach(function(image) { %>
+            <figure>
+              <a href="<%= image.hashedPath || image.path %>"
+                 data-pswp-width="<%= image.width %>"
+                 data-pswp-height="<%= image.height %>"
+                 data-pswp-msrc="<%= image.thumbnailPath || image.hashedPath || image.path %>">
+                <img src="<%= image.hashedPath || image.path %>"
+                     width="<%= image.width %>" height="<%= image.height %>"
+                     alt="<%= image.caption || post.title || 'Photo' %>" loading="lazy" />
+                <span class="pswp-caption-content"><% if (post.title) { %><strong><%= post.title %></strong><% } %><% if (section.heading) { %><% if (post.title) { %> · <% } %><%= section.heading %><% } %><% if (image.caption) { %><br /><%= image.caption %><% } %></span>
+              </a>
+              <% if (image.caption) { %><figcaption><%= image.caption %></figcaption><% } %>
+            </figure>
+            <% }); %>
+          </section>
+          <% }); %>
+        </div>
+
+        <% if (post.anchor) { %>
+        <a class="back-to-top" href="#">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+          Back to top
+        </a>
+        <% } %>
+      </article>
+        <% }); %>
+      <% } else { %>
+      <p>No posts found.</p>
+      <% } %>
+    </main>
+  </div>
+
+  <footer>
+    <p>Powered by pure</p>
+  </footer>
+
+  <script src="gallery.js"></script>
+</body>
+</html>
