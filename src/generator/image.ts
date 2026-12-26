@@ -42,7 +42,7 @@ async function copyImage(
   outputDir: string,
   config: PureConfig,
 ): Promise<{ hashedPath: string; thumbnailPath: string } | null> {
-  const stripMetadata = config.images?.stripMetadata || false;
+  const stripMetadata = config.images?.stripMetadata !== false;
 
   const sourcePath = path.resolve(sourceDir, imagePath);
 
@@ -74,16 +74,9 @@ async function copyImage(
     let fullPipeline = sharp(sourcePath).rotate();
     let thumbPipeline = sharp(sourcePath).rotate();
 
-    // Apply metadata stripping if enabled
-    if (stripMetadata) {
-      fullPipeline = fullPipeline.withMetadata({
-        exif: {},
-        icc: undefined,
-      });
-      thumbPipeline = thumbPipeline.withMetadata({
-        exif: {},
-        icc: undefined,
-      });
+    if (!stripMetadata) {
+      fullPipeline = fullPipeline.withMetadata();
+      thumbPipeline = thumbPipeline.withMetadata();
     }
 
     // Generate thumbnail (400px width, preserving aspect ratio)
