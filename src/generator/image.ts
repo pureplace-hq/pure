@@ -42,8 +42,6 @@ async function copyImage(
   outputDir: string,
   config: PureConfig,
 ): Promise<{ hashedPath: string; thumbnailPath: string } | null> {
-  // Strip metadata (EXIF, GPS, camera info) by default; keep it only when
-  // explicitly disabled with `stripMetadata: false`.
   const stripMetadata = config.images?.stripMetadata !== false;
 
   const sourcePath = path.resolve(sourceDir, imagePath);
@@ -76,7 +74,6 @@ async function copyImage(
     let fullPipeline = sharp(sourcePath).rotate();
     let thumbPipeline = sharp(sourcePath).rotate();
 
-    // sharp strips metadata by default; preserve it only when stripping is disabled
     if (!stripMetadata) {
       fullPipeline = fullPipeline.withMetadata();
       thumbPipeline = thumbPipeline.withMetadata();
