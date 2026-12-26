@@ -13,9 +13,6 @@ export interface PostData {
   images: ImageData[];
 }
 
-// A post's images that share a folder. heading is the folder's path relative
-// to the folder the post's images have in common; undefined for images in
-// that common folder itself.
 export interface PostSection {
   heading?: string;
   images: ImageData[];
@@ -23,10 +20,10 @@ export interface PostSection {
 
 export interface RenderedPost extends PostData {
   sections: PostSection[];
-  date: string; // YYYY-MM-DD, as written in the timestamp; "" if unreadable
-  displayDate: string; // e.g. "July 10, 2025"
+  date: string;
+  displayDate: string;
   year: string;
-  anchor?: string; // unique id for titled posts, e.g. "japan" or "japan-2"
+  anchor?: string;
 }
 
 export interface ArchiveYear {
@@ -56,7 +53,7 @@ export interface PureConfig {
     stripMetadata?: boolean;
   };
 
-  template?: string; // "default" (grid) or "journal"
+  template?: string;
 
   posts: Array<PostData>;
 }

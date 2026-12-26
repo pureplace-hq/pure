@@ -9,7 +9,6 @@ import { buildArchive, renderPosts } from "./posts.js";
 
 const TEMPLATE_DIR = dirname(fileURLToPath(import.meta.url));
 
-// Page templates selectable with `template:` in pure.yml.
 export const TEMPLATES: Record<string, string> = {
   default: "index.ejs",
   journal: "journal.ejs",

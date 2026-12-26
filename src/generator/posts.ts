@@ -6,8 +6,6 @@ import {
   RenderedPost,
 } from "../types.js";
 
-// Add what templates need beyond the raw post: folder sections, a display
-// date and a unique anchor. Posts keep their order (newest first).
 export function renderPosts(posts: PostData[]): RenderedPost[] {
   const usedAnchors = new Set<string>();
 
@@ -31,7 +29,6 @@ export function renderPosts(posts: PostData[]): RenderedPost[] {
   });
 }
 
-// Titled posts grouped by year, newest first.
 export function buildArchive(posts: RenderedPost[]): ArchiveYear[] {
   const archive: ArchiveYear[] = [];
   for (const post of posts) {
@@ -46,12 +43,6 @@ export function buildArchive(posts: RenderedPost[]): ArchiveYear[] {
   return archive;
 }
 
-// Group images by the folder they sit in. Headings are relative to the folder
-// all of the post's images share, so img/japan/2025-07-01/1.jpg in a post that
-// also has img/japan/temples/2.jpg gets the heading "2025-07-01". Images in
-// the shared folder itself come first, without a heading. Other sections are
-// sorted by folder name, which puts YYYY-MM-DD folders in date order; images
-// keep their listed order within a section.
 export function groupBySection(images: ImageData[]): PostSection[] {
   const dirs = images.map((image) => folderSegments(image.path));
   const common = commonPrefix(dirs);
@@ -78,7 +69,7 @@ export function groupBySection(images: ImageData[]): PostSection[] {
 
 function folderSegments(imagePath: string): string[] {
   const segments = imagePath.replace(/\\/g, "/").split("/");
-  segments.pop(); // file name
+  segments.pop();
   return segments.filter((s) => s !== "" && s !== ".");
 }
 
@@ -93,10 +84,7 @@ function commonPrefix(lists: string[][]): string[] {
   return prefix;
 }
 
-// The calendar date as written in pure.yml. js-yaml turns unquoted timestamps
-// into Date objects (read as UTC when no offset is given); quoted ones stay
-// strings, so read the date straight from the text to avoid any time zone
-// shift. Returns "" when the timestamp can't be read.
+// js-yaml parses unquoted timestamps into Dates; quoted ones stay strings.
 function postDate(timestamp: unknown): string {
   if (typeof timestamp === "string") {
     const match = /^(\d{4}-\d{2}-\d{2})/.exec(timestamp.trim());

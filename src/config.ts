@@ -45,7 +45,6 @@ posts:
       throw new Error('Invalid pure.yml: "posts" field must be an array');
     }
 
-    // Fail before any work if the template name is unknown
     resolveTemplate(config.template);
 
     console.log(`✓ Loaded configuration from ${configFile}`);
