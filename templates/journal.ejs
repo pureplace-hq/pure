@@ -395,6 +395,7 @@
             <% if (section.heading) { %><h2><%= section.heading %></h2><% } %>
             <% section.images.forEach(function(image) { %>
             <figure>
+              <% if (image.caption) { %><figcaption><%= image.caption %></figcaption><% } %>
               <a href="<%= image.hashedPath || image.path %>"
                  data-pswp-width="<%= image.width %>"
                  data-pswp-height="<%= image.height %>"
@@ -404,7 +405,6 @@
                      alt="<%= image.caption || post.title || 'Photo' %>" loading="lazy" />
                 <span class="pswp-caption-content"><% if (post.title) { %><strong><%= post.title %></strong><% } %><% if (section.heading) { %><% if (post.title) { %> · <% } %><%= section.heading %><% } %><% if (image.caption) { %><br /><%= image.caption %><% } %></span>
               </a>
-              <% if (image.caption) { %><figcaption><%= image.caption %></figcaption><% } %>
             </figure>
             <% }); %>
           </section>
