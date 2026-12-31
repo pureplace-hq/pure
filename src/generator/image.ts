@@ -54,11 +54,18 @@ async function copyImage(
 
   // Calculate content hash
   const fileBuffer = fs.readFileSync(sourcePath);
-  const hash = crypto.createHash('md5').update(fileBuffer).digest('hex').slice(0, 8);
+  const hash = crypto
+    .createHash("md5")
+    .update(fileBuffer)
+    .digest("hex")
+    .slice(0, 8);
   const parsedPath = path.parse(imagePath);
   const hashedFilename = `${hash}${parsedPath.ext}`;
   const relativePath = path.join(parsedPath.dir, hashedFilename);
-  const thumbnailPath = path.join(parsedPath.dir, `${hash}-thumb${parsedPath.ext}`);
+  const thumbnailPath = path.join(
+    parsedPath.dir,
+    `${hash}-thumb${parsedPath.ext}`,
+  );
 
   const destPath = path.join(outputDir, relativePath);
   const destThumbPath = path.join(outputDir, thumbnailPath);
@@ -82,7 +89,7 @@ async function copyImage(
     // Generate thumbnail (400px width, preserving aspect ratio)
     thumbPipeline = thumbPipeline.resize(400, null, {
       withoutEnlargement: true,
-      fit: 'inside',
+      fit: "inside",
     });
 
     // Process both images in parallel
