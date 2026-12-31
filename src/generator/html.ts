@@ -10,12 +10,12 @@ import { buildArchive, renderPosts } from "./posts.js";
 const TEMPLATE_DIR = dirname(fileURLToPath(import.meta.url));
 
 export const TEMPLATES: Record<string, string> = {
-  default: "index.ejs",
+  gallery: "index.ejs",
   journal: "journal.ejs",
 };
 
 export function resolveTemplate(name: string | undefined): string {
-  const key = name ?? "default";
+  const key = name ?? "gallery";
   if (!Object.hasOwn(TEMPLATES, key)) {
     throw new Error(
       `Unknown template "${key}". Available templates: ${Object.keys(TEMPLATES).join(", ")}`,

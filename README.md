@@ -27,8 +27,8 @@ All configuration is done in a single `pure.yml` file.
   rss:
     limit: 50
   ```
-- **template**: Page layout (default: `default`)
-  - `default`: a grid with one tile per post; click a tile to view its photos
+- **template**: Page layout (default: `gallery`)
+  - `gallery`: a grid with one tile per post; click a tile to view its photos
   - `journal`: one column with every photo shown, a list of posts by year, and
     each post split into sections by the folder its images are in. For example,
     a post with images in `img/japan/2025-07-01/` and `img/japan/2025-07-03/`
