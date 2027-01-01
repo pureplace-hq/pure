@@ -25,6 +25,7 @@ export async function build(options: BuildOptions): Promise<void> {
   for (const prefix of prefixes) {
     await generateOutput(posts, config, prefix, options);
   }
+  generateCNAME(config, options.output || DEFAULT_OUTPUT_DIR);
 
   console.log(
     `\n✓ Generated ${prefixes.length} prefix${prefixes.length !== 1 ? "es" : ""}`,
@@ -49,11 +50,10 @@ export async function generateOutput(
   }
 
   await generateJS(outputDir);
-  generateHTML(posts, config, outputDir);
+  generateHTML(posts, config, prefix, outputDir);
 
   await copyImagesToOutput(posts, sourceDir, outputDir, config);
 
-  generateHTML(posts, config, outputDir);
+  generateHTML(posts, config, prefix, outputDir);
   generateRSSFeed(posts, config, prefix, outputDir);
-  generateCNAME(config, outputDir);
 }

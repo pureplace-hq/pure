@@ -45,6 +45,7 @@ export async function generateJS(outputDir: string): Promise<void> {
 export function generateHTML(
   posts: PostData[],
   config: PureConfig,
+  prefix: string,
   outputDir: string,
 ): void {
   const templatePath = path.join(
@@ -61,6 +62,7 @@ export function generateHTML(
       name: config.name,
       avatar: config.avatar,
       hasRss: !!config.baseUrl,
+      noindex: !!prefix,
     },
   };
 

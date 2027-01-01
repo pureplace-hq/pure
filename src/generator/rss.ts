@@ -20,6 +20,8 @@ export function generateRSSFeed(
     return;
   }
 
+  const siteUrl = prefix ? `${baseUrl}/${prefix}` : baseUrl;
+  const siteLink = prefix ? `${siteUrl}/` : baseUrl;
   const siteName = config.name || "Image Gallery";
   const limit = config.rss?.limit;
   const description = config.rss?.description || siteName;
@@ -27,12 +29,12 @@ export function generateRSSFeed(
   const feed = new Feed({
     title: siteName,
     description: description,
-    id: baseUrl,
-    link: baseUrl,
+    id: siteLink,
+    link: siteLink,
     language: "en",
     copyright: "",
     feedLinks: {
-      rss: `${baseUrl}/feed.xml`,
+      rss: `${siteUrl}/feed.xml`,
     },
   });
 
@@ -43,9 +45,7 @@ export function generateRSSFeed(
   postsToInclude.forEach((post) => {
     const images = post.images.map((image) => {
       const imagePath = image.hashedPath || image.path;
-      const imageUrl = prefix
-        ? `${baseUrl}/${prefix}/${imagePath}`
-        : `${baseUrl}/${imagePath}`;
+      const imageUrl = `${siteUrl}/${imagePath}`;
       const alt = image.caption || post.title || "Post";
 
       return {
@@ -60,7 +60,7 @@ export function generateRSSFeed(
     feed.addItem({
       title: post.title || new Date(post.timestamp).toLocaleString(),
       id: `${baseUrl}/post/${new Date(post.timestamp).getTime()}`,
-      link: baseUrl,
+      link: siteLink,
       content: content,
       date: new Date(post.timestamp),
     });
