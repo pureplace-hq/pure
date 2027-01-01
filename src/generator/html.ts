@@ -41,6 +41,21 @@ export async function generateJS(outputDir: string): Promise<void> {
   }
 }
 
+function withRelativePaths(posts: PostData[], prefix: string): PostData[] {
+  const pageDir = path.posix.join("/", prefix);
+  const relative = (file: string | undefined) =>
+    file && path.posix.relative(pageDir, path.posix.join("/", file));
+
+  return posts.map((post) => ({
+    ...post,
+    images: post.images.map((image) => ({
+      ...image,
+      hashedPath: relative(image.hashedPath),
+      thumbnailPath: relative(image.thumbnailPath),
+    })),
+  }));
+}
+
 // Generate HTML using EJS
 export function generateHTML(
   posts: PostData[],
@@ -54,7 +69,7 @@ export function generateHTML(
     resolveTemplate(config.template),
   );
 
-  const renderedPosts = renderPosts(posts);
+  const renderedPosts = renderPosts(withRelativePaths(posts, prefix));
   const templateData: TemplateData = {
     posts: renderedPosts,
     archive: buildArchive(renderedPosts),

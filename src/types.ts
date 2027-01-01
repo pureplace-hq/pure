@@ -47,6 +47,7 @@ export interface PureConfig {
   name?: string;
   avatar?: string;
   prefixes?: string[];
+  photoSecret?: string;
   baseUrl?: string;
 
   rss?: {
