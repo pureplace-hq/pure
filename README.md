@@ -37,7 +37,7 @@ All configuration is done in a single `pure.yml` file.
   ```yaml
   template: journal
   ```
-- **prefixes**: Array of site prefixes. Can be used to generate unguessable "private" versions of the site.
+- **prefixes**: Array of site prefixes. Can be used to generate unguessable "private" versions of the site. Pages under a prefix ask search engines not to index them.
   ```yaml
   prefixes:
     - abcd1234xyz # Generates to public/abcd1234xyz

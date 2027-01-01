@@ -34,7 +34,12 @@ export interface ArchiveYear {
 export interface TemplateData {
   posts: RenderedPost[];
   archive: ArchiveYear[];
-  data: { name?: string; avatar?: string; hasRss?: boolean };
+  data: {
+    name?: string;
+    avatar?: string;
+    hasRss?: boolean;
+    noindex?: boolean;
+  };
 }
 
 export interface PureConfig {
