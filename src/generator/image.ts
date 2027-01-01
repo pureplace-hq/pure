@@ -4,17 +4,39 @@ import crypto from "crypto";
 import sharp from "sharp";
 import { PostData, PureConfig } from "../types.js";
 
-export async function copyImagesToOutput(
-  posts: PostData[],
-  sourceDir: string,
-  outputDir: string,
+const SHARED_PHOTOS_DIR = "photos";
+
+export function getPhotoPaths(
+  imagePath: string,
+  fileBuffer: Buffer,
   config: PureConfig,
-): Promise<void> {
-  await copyPostImagesToOutput(posts, sourceDir, outputDir, config);
-  copyAvatar(config, sourceDir, outputDir);
+): { hashedPath: string; thumbnailPath: string } {
+  const { dir, ext } = path.parse(imagePath);
+
+  if (config.prefixes?.some((prefix) => prefix !== "")) {
+    const hash = crypto
+      .createHmac("sha256", String(config.photoSecret ?? ""))
+      .update(fileBuffer)
+      .digest("hex")
+      .slice(0, 32);
+    return {
+      hashedPath: path.join(SHARED_PHOTOS_DIR, `${hash}${ext}`),
+      thumbnailPath: path.join(SHARED_PHOTOS_DIR, `${hash}-thumb${ext}`),
+    };
+  }
+
+  const hash = crypto
+    .createHash("md5")
+    .update(fileBuffer)
+    .digest("hex")
+    .slice(0, 8);
+  return {
+    hashedPath: path.join(dir, `${hash}${ext}`),
+    thumbnailPath: path.join(dir, `${hash}-thumb${ext}`),
+  };
 }
 
-async function copyPostImagesToOutput(
+export async function copyPostImagesToOutput(
   posts: PostData[],
   sourceDir: string,
   outputDir: string,
@@ -54,20 +76,13 @@ async function copyImage(
 
   // Calculate content hash
   const fileBuffer = fs.readFileSync(sourcePath);
-  const hash = crypto
-    .createHash("md5")
-    .update(fileBuffer)
-    .digest("hex")
-    .slice(0, 8);
-  const parsedPath = path.parse(imagePath);
-  const hashedFilename = `${hash}${parsedPath.ext}`;
-  const relativePath = path.join(parsedPath.dir, hashedFilename);
-  const thumbnailPath = path.join(
-    parsedPath.dir,
-    `${hash}-thumb${parsedPath.ext}`,
+  const { hashedPath, thumbnailPath } = getPhotoPaths(
+    imagePath,
+    fileBuffer,
+    config,
   );
 
-  const destPath = path.join(outputDir, relativePath);
+  const destPath = path.join(outputDir, hashedPath);
   const destThumbPath = path.join(outputDir, thumbnailPath);
 
   // Create directory structure if needed
@@ -98,7 +113,7 @@ async function copyImage(
       thumbPipeline.toFile(destThumbPath),
     ]);
 
-    return { hashedPath: relativePath, thumbnailPath };
+    return { hashedPath, thumbnailPath };
   } catch (error) {
     console.log(
       `Warning: Failed to process ${imagePath}: ${(error as Error).message}`,
@@ -107,7 +122,7 @@ async function copyImage(
   }
 }
 
-function copyAvatar(
+export function copyAvatar(
   config: PureConfig,
   sourceDir: string,
   outputDir: string,

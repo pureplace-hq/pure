@@ -45,7 +45,7 @@ export function generateRSSFeed(
   postsToInclude.forEach((post) => {
     const images = post.images.map((image) => {
       const imagePath = image.hashedPath || image.path;
-      const imageUrl = `${siteUrl}/${imagePath}`;
+      const imageUrl = `${baseUrl}/${imagePath}`;
       const alt = image.caption || post.title || "Post";
 
       return {

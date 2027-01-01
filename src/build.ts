@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { PostData, PureConfig, BuildOptions } from "./types.js";
 import { generateRSSFeed } from "./generator/rss.js";
-import { copyImagesToOutput } from "./generator/image.js";
+import { copyAvatar, copyPostImagesToOutput } from "./generator/image.js";
 import { generateHTML, generateJS } from "./generator/html.js";
 import { generateCNAME } from "./generator/file.js";
 import { loadPureConfig } from "./config.js";
@@ -20,6 +20,13 @@ export async function build(options: BuildOptions): Promise<void> {
     Array.isArray(config.prefixes) && config.prefixes.length > 0
       ? config.prefixes
       : [""];
+
+  await copyPostImagesToOutput(
+    posts,
+    options.source,
+    options.output || DEFAULT_OUTPUT_DIR,
+    config,
+  );
 
   // Generate for each prefix
   for (const prefix of prefixes) {
@@ -50,10 +57,7 @@ export async function generateOutput(
   }
 
   await generateJS(outputDir);
-  generateHTML(posts, config, prefix, outputDir);
-
-  await copyImagesToOutput(posts, sourceDir, outputDir, config);
-
+  copyAvatar(config, sourceDir, outputDir);
   generateHTML(posts, config, prefix, outputDir);
   generateRSSFeed(posts, config, prefix, outputDir);
 }

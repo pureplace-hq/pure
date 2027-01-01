@@ -42,6 +42,11 @@ All configuration is done in a single `pure.yml` file.
   prefixes:
     - abcd1234xyz # Generates to public/abcd1234xyz
   ```
+  Photos are stored once, in a shared `photos/` folder, so a photo's URL doesn't reveal the prefix.
+- **photoSecret**: Any long random text, used to name photos when `prefixes` is set. Without it, anyone who has an original photo file can work out its URL. Changing it changes every photo URL. To make the old URLs stop working, delete the output folder before building and remove the old files from your host. Older posts in feed readers may then show broken photos.
+  ```yaml
+  photoSecret: some-long-random-text
+  ```
 
 ### Posts Configuration (Required)
 
